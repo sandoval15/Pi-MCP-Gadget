@@ -1,6 +1,6 @@
 # Elección de tecnología
 
-> Consultado el 2026-12-26. **[ABIERTO]** Falta decidir. **[PROPUESTA]** Go.
+> Decidido el 2026-12-26: **Go**, con el protocolo MCP escrito a mano sobre la biblioteca estándar.
 
 ## Qué tiene que cumplir
 
@@ -32,8 +32,18 @@ Servidor HTTP vacío en Go, sin dependencias y con `-ldflags "-s -w"`:
 | windows/386 | 5,7 MB |
 | linux/386 | 5,6 MB |
 
-El prototipo con el SDK oficial y la herramienta `status` pesa 8,8 MB en ARMv6. No se han medido los otros
-lenguajes ni el consumo de RAM en la Pi real.
+Este servidor en la Pi Zero W real (Rev 1.1, 426 MB útiles), con la herramienta `status` y 500 llamadas
+seguidas hechas desde la propia Pi, sin túnel:
+
+| Medida | Valor |
+|---|---|
+| RAM en reposo | 5,4 MB |
+| RAM tras 500 llamadas | 10,2 MB |
+| Tiempo de respuesta, mediana | 9,5 ms |
+| Tiempo de respuesta, percentil 95 | 17 ms |
+| Binario | 6,0 MB |
+
+Sin medir en la Pi: el SDK oficial, los otros lenguajes y el túnel.
 
 ## Implicaciones
 
@@ -46,13 +56,10 @@ lenguajes ni el consumo de RAM en la Pi real.
 - **C y C++**: el mayor control y los binarios más pequeños, pero con memoria manual en un servicio
   expuesto que ejecuta comandos.
 
-## Propuesta
+## Decisión
 
-**Go** para las dos etapas.
-
-Elegir **Rust** si aprender Rust es parte del objetivo, si el relay tiene que ser muy pequeño o si el
-anfitrión puede ser un Windows 7. También caben los dos: el servidor en Go y el relay en Rust, porque solo
-comparten el protocolo.
+**Go**, sin dependencias. La RAM no obliga a evitar el GC y el mismo compilador saca los binarios de la Pi
+y del relay. El relay podría escribirse en otro lenguaje, porque solo comparte el protocolo.
 
 ## Fuentes
 

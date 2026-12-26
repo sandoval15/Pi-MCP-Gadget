@@ -5,3 +5,10 @@ CLAUDE.md
 .env
 .env*.local
 token
+
+# Compilados
+*.exe
+*.test
+*.out
+/pi-mcp-gadget
+/deploy/pi-mcp
