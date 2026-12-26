@@ -1,0 +1,7 @@
+CLAUDE.md
+.claude/
+
+# Secretos
+.env
+.env*.local
+token
