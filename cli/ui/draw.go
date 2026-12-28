@@ -61,8 +61,8 @@ func Draw(s tcell.Screen, m *Model, now time.Time) {
 	x := (width - w) / 2
 	seconds := float64(now.UnixMilli()%3_600_000) / 1000
 
-	v.mascot(x, 0, m.mood, now.Sub(m.since))
-	side := x + snoreWidth + mascotWidth + 2
+	v.mascot(x+mascotMargin, 0, m.mood, now.Sub(m.since))
+	side := x + mascotMargin + snoreWidth + mascotWidth + 2
 	v.status(side, 3, x+w-side-1, m, seconds)
 	v.panelBox(x, mascotRows, w, height-mascotRows-1, m, seconds)
 	v.keys(x+1, height-1, w-2, m)

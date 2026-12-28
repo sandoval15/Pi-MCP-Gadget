@@ -20,9 +20,11 @@ const (
 const (
 	mascotWidth  = 20
 	mascotHeight = 18
-	headroom     = 4 // puntos libres encima, para el salto
+	mascotMargin = 1 // columnas libres a la izquierda
+	headroom     = 2 // puntos libres encima, para el salto
+	footroom     = 2 // puntos libres debajo
 	snoreWidth   = 7 // puntos libres a la derecha, para las z
-	mascotRows   = (mascotHeight + headroom) / 2
+	mascotRows   = (headroom + mascotHeight + footroom) / 2
 
 	wakeTime = 1100 * time.Millisecond
 )
@@ -94,7 +96,7 @@ func (v *view) mascot(x, y int, mood Mood, age time.Duration) {
 		}
 	}
 
-	p := newPixels(snoreWidth+mascotWidth, mascotHeight+headroom)
+	p := newPixels(snoreWidth+mascotWidth, headroom+mascotHeight+footroom)
 	paint := func(row int, line string) {
 		at := headroom + row - lift
 		switch {
@@ -136,13 +138,13 @@ func hop(t float64) (lift, squash int) {
 	case t < 0.72:
 		return 0, 2
 	case t < 0.92:
-		return arc(0.72, 0.92, 2), 0
+		return arc(0.72, 0.92, 1), 0
 	}
 	return 0, 1
 }
 
 // Las dos z, de abajo arriba. Con menos de 4 puntos ya no parecen una z.
-var zs = [][2]int{{17, 6}, {22, 1}}
+var zs = [][2]int{{17, 4}, {22, 0}}
 
 var z = []string{"####", "..#.", ".#..", "####"}
 
