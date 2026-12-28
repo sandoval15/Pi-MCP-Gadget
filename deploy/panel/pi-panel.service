@@ -1,0 +1,22 @@
+[Unit]
+Description=Página web de la Pi (http://10.55.0.1, solo por USB)
+# Si se rehace usb0, el socket queda atado a la interfaz vieja: reinicia con ella.
+PartOf=pi-usb.service
+After=pi-usb.service NetworkManager.service
+
+[Service]
+User=pi-panel
+StateDirectory=pi-panel
+StateDirectoryMode=0700
+ExecStart=/usr/local/bin/pi-panel
+Restart=always
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target pi-usb.service

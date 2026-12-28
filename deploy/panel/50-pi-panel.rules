@@ -1,0 +1,10 @@
+// Deja que la página web gestione el WiFi sin ser root.
+polkit.addRule(function (action, subject) {
+    if (subject.user === "pi-panel" && [
+        "org.freedesktop.NetworkManager.network-control",
+        "org.freedesktop.NetworkManager.settings.modify.system",
+        "org.freedesktop.NetworkManager.wifi.scan"
+    ].indexOf(action.id) >= 0) {
+        return polkit.Result.YES;
+    }
+});

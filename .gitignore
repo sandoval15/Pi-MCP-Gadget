@@ -12,3 +12,4 @@ token
 *.out
 /pi-mcp-gadget
 /deploy/pi-mcp
+/deploy/panel/pi-panel

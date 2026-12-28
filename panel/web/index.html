@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi MCP</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><h1>Pi MCP</h1></header>
+<main>
+  <noscript>Esta página necesita JavaScript.</noscript>
+
+  <section id="login" hidden>
+    <h2 id="login-title"></h2>
+    <p id="login-help"></p>
+    <form id="login-form">
+      <label for="login-password">Contraseña de la página</label>
+      <input id="login-password" type="password" required minlength="8">
+      <p class="error" id="login-error" role="alert"></p>
+      <button class="primary" id="login-button">Entrar</button>
+    </form>
+  </section>
+
+  <section id="wifi" hidden>
+    <div class="row">
+      <h2>WiFi</h2>
+      <button id="scan">Buscar redes</button>
+    </div>
+    <p id="wifi-status" role="status"></p>
+    <ul id="networks"></ul>
+    <button id="other">Agregar otra red</button>
+
+    <h3>Redes guardadas</h3>
+    <p class="muted">La Pi se conecta sola a la que encuentre.</p>
+    <ul id="saved"></ul>
+  </section>
+</main>
+
+<dialog id="network">
+  <form id="network-form">
+    <h2 id="network-title"></h2>
+    <div id="network-name">
+      <label for="ssid">Nombre de la red</label>
+      <input id="ssid" maxlength="32" autocapitalize="off" autocomplete="off" spellcheck="false">
+      <p class="muted">Escríbelo igual, con mayúsculas y espacios. Debe ser de 2,4 GHz.</p>
+    </div>
+    <div id="network-secret">
+      <label for="password">Contraseña del WiFi</label>
+      <input id="password" type="password" maxlength="63" autocomplete="off">
+      <label class="check"><input id="show" type="checkbox"> Mostrar contraseña</label>
+      <p class="muted" id="password-help"></p>
+    </div>
+    <p class="error" id="network-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="cancel">Cancelar</button>
+      <button type="button" id="save">Solo guardar</button>
+      <button type="submit" class="primary" id="connect">Conectar</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
