@@ -18,11 +18,11 @@ const (
 )
 
 const (
-	mascotWidth  = 20
-	mascotHeight = 18
+	mascotWidth  = 18
+	mascotHeight = 16
 	mascotMargin = 1 // columnas libres a la izquierda
-	headroom     = 2 // puntos libres encima, para el salto
-	footroom     = 2 // puntos libres debajo
+	headroom     = 3 // puntos libres encima, para el salto
+	footroom     = 3 // puntos libres debajo
 	snoreWidth   = 7 // puntos libres a la derecha, para las z
 	mascotRows   = (headroom + mascotHeight + footroom) / 2
 
@@ -31,48 +31,46 @@ const (
 
 // Cada letra es un color del tema y el punto es transparente.
 var mascot = [mascotHeight]string{
-	".......y..y..y......",
-	".......y..y..y......",
-	".....oo.oooo.oo.....",
-	"...oppoppppppoppo...",
-	"...oppoppppppoqpo...",
-	"...opppoppppoqqpo...",
-	".oo.oqppoqqoppqo.oo.",
-	"oggooooqqqqqqooooggo",
-	"oggggggoooooogggggho",
-	".ohggggghoohgggggho.",
-	".oOohhhooOOoohhhodo.",
-	"oOOOoooOOOOOOoooOddo",
-	"oOOOOOOOOOOOOOOOOddo",
-	"oOOOOOOOOOOOOOOOOddo",
-	"oOOOOOOOOOOOOOOOOddo",
-	"oOOOOOOOOOOOOOOOdddo",
-	".oOOOOOOOOOOOOOdddo.",
-	"..oooooooooooooooo..",
+	"......y..y..y.....",
+	"......y..y..y.....",
+	"....prpppppprp....",
+	"...pprpppppprqp...",
+	"...ppprpppprqqp...",
+	"....qpprqqrppq....",
+	"gg.rrrqqqqqqrrr.gg",
+	"gggggghhhhhhgggggh",
+	".hggggghhhhgggggh.",
+	".OdhhhddOOddhhhdd.",
+	"OOOdddOOOOOOdddOdd",
+	"OOOOOOOOOOOOOOOOdd",
+	"OOOOOOOOOOOOOOOOdd",
+	"OOOOOOOOOOOOOOOOdd",
+	"OOOOOOOOOOOOOOOddd",
+	".OOOOOOOOOOOOOddd.",
 }
 
 // Las caras se pintan encima, desde la fila faceTop.
 const (
-	faceTop  = 12
-	bellyRow = 15 // fila que desaparece al encogerse
-	neckRow  = 11
+	faceTop  = 11
+	bellyRow = 14 // fila que desaparece al encogerse
+	neckRow  = 10
 )
 
 var (
 	faceAsleep = []string{
 		"",
-		"....e..e...e..e",
-		".....ee.....ee",
+		"...e..e...e..e",
+		"....ee.....ee",
 	}
 	faceAwake = []string{
-		".....ee.....ee",
-		".....ee.e.e.ee",
-		"...qq....e....qq",
+		"....ee.....ee",
+		"....ee.e.e.ee",
+		"..qq....e....qq",
 	}
 	faceBlink = []string{
 		"",
-		".....ee.e.e.ee",
-		"...qq....e....qq",
+		"....ee.e.e.ee",
+		"..qq....e....qq",
 	}
 )
 
@@ -144,7 +142,7 @@ func hop(t float64) (lift, squash int) {
 }
 
 // Las dos z, de abajo arriba. Con menos de 4 puntos ya no parecen una z.
-var zs = [][2]int{{17, 4}, {22, 0}}
+var zs = [][2]int{{16, 4}, {21, 0}}
 
 var z = []string{"####", "..#.", ".#..", "####"}
 
@@ -168,15 +166,16 @@ func (v *view) snore(p *pixels, seconds float64) {
 func hex(c int32) tcell.Color { return tcell.NewHexColor(c) }
 
 var mascotColors = map[rune]tcell.Color{
-	'o': hex(0x3a1a4d), 'O': hex(0xffa347), 'd': hex(0xff8636),
-	'p': hex(0xff7096), 'q': hex(0xe85584), 'g': hex(0x62bd2f), 'h': hex(0x2f9a45),
+	'O': hex(0xffa347), 'd': hex(0xff8636),
+	'p': hex(0xff7096), 'q': hex(0xe85584), 'r': hex(0xb52f63), 'g': hex(0x62bd2f), 'h': hex(0x2f9a45),
 	'y': hex(0xffd23a), 'e': hex(0x3a1020),
 }
 
 // Con 16 colores no hay naranja: el amarillo es lo que más se le acerca. Van
-// planos, porque los tonos de sombra de esas consolas quedan demasiado distintos.
+// planos, porque los tonos de sombra de esas consolas quedan demasiado distintos;
+// solo la flor lleva dos, para que se distingan los pétalos.
 var mascotColors16 = map[rune]tcell.Color{
-	'o': tcell.ColorBlack, 'O': tcell.ColorYellow, 'd': tcell.ColorYellow,
-	'p': tcell.ColorFuchsia, 'q': tcell.ColorFuchsia, 'g': tcell.ColorLime, 'h': tcell.ColorLime,
+	'O': tcell.ColorYellow, 'd': tcell.ColorYellow,
+	'p': tcell.ColorFuchsia, 'q': tcell.ColorFuchsia, 'r': tcell.ColorPurple, 'g': tcell.ColorLime, 'h': tcell.ColorLime,
 	'y': tcell.ColorWhite, 'e': tcell.ColorBlack,
 }
