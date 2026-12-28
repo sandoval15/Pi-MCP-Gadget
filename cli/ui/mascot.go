@@ -18,67 +18,59 @@ const (
 )
 
 const (
-	mascotWidth  = 28
-	mascotHeight = 24
-	headroom     = 4 // puntos libres encima, para el salto
+	mascotWidth  = 20
+	mascotHeight = 18
+	headroom     = 4  // puntos libres encima, para el salto
+	snoreWidth   = 16 // puntos libres a la izquierda, para las zzz
 	mascotRows   = (mascotHeight + headroom) / 2
-	snore        = 6 // columnas a la izquierda, para las zzz
 
 	wakeTime = 1100 * time.Millisecond
 )
 
-// Cada letra es un color de mascotColors y el punto es transparente.
+// Cada letra es un color del tema y el punto es transparente.
 var mascot = [mascotHeight]string{
-	"............yy..yy..........",
-	"............yy..yy..yy......",
-	".........oo..y..y...yy......",
-	"........oppo.oooooo.yoo.....",
-	".......opppoopppppoooppo....",
-	".......oppoppppppppoopppo...",
-	"......oppopppppppppqopppo...",
-	"..ooo.oppopppppppppqoppqo...",
-	".ogggooppoppppppppqqoppqo...",
-	"oggggggoppopppppppqoppqqoo..",
-	".ogghhggopppoppppqqopqqohgo.",
-	"..oogggggoqqqoqqqoqqqoohgggo",
-	"...oogghggoooooooooohhgggggo",
-	"..oOoggggggohhhhhoggggghggo.",
-	".oOOOogggooOOOoggggggoogggo.",
-	".oOOOOoooOOOOOOoggghggooooo.",
-	"oOOOOOOOOOOOOOOOogggggodddo.",
-	"oOOOOOOOOOOOOOOOOooggooddddo",
-	"oOOOOOOOOOOOOOOOOOOoOOOddddo",
-	"oOOOOOOOOOOOOOOOOOOOOOOddddo",
-	"oOOOOOOOOOOOOOOOOOOOOOOddddo",
-	".oOOOOOOOOOOOOOOOOOOOOddddo.",
-	"..oOOOOOOOOOOOOOOOOOOddddo..",
-	"...oooooooooooooooooooooo...",
+	".......y..y..y......",
+	".......y..y..y......",
+	".....oo.oooo.oo.....",
+	"...oppoppppppoppo...",
+	"...oppoppppppoqpo...",
+	"...opppoppppoqqpo...",
+	".oo.oqppoqqoppqo.oo.",
+	"oggooooqqqqqqooooggo",
+	"oggggggoooooogggggho",
+	".ohggggghoohgggggho.",
+	".oOohhhooOOoohhhodo.",
+	"oOOOoooOOOOOOoooOddo",
+	"oOOOOOOOOOOOOOOOOddo",
+	"oOOOOOOOOOOOOOOOOddo",
+	"oOOOOOOOOOOOOOOOOddo",
+	"oOOOOOOOOOOOOOOOdddo",
+	".oOOOOOOOOOOOOOdddo.",
+	"..oooooooooooooooo..",
 }
 
 // Las caras se pintan encima, desde la fila faceTop.
 const (
-	faceTop  = 17
-	bellyRow = 21 // fila que desaparece al encogerse
-	neckRow  = 15
+	faceTop  = 12
+	bellyRow = 15 // fila que desaparece al encogerse
+	neckRow  = 11
 )
 
 var (
 	faceAsleep = []string{
 		"",
-		"...e...e......e...e",
-		"....eee........eee",
+		"....e..e...e..e",
+		".....ee.....ee",
 	}
 	faceAwake = []string{
-		"....we.........we",
-		"....ee.........ee",
-		"....ee..e...e..ee",
-		"..qq.....eee.....qq",
+		".....we.....we",
+		".....ee.e.e.ee",
+		"...qq....e....qq",
 	}
 	faceBlink = []string{
 		"",
-		"",
-		"...eeee.e...e.eeee",
-		"..qq.....eee.....qq",
+		".....ee.e.e.ee",
+		"...qq....e....qq",
 	}
 )
 
@@ -91,7 +83,6 @@ func (v *view) mascot(x, y int, mood Mood, age time.Duration) {
 		if math.Mod(seconds, 3.2) > 1.6 {
 			squash = 1
 		}
-		v.snore(x, y, seconds)
 	case Waking:
 		lift, squash = hop(seconds / wakeTime.Seconds())
 	case Awake:
@@ -103,7 +94,7 @@ func (v *view) mascot(x, y int, mood Mood, age time.Duration) {
 		}
 	}
 
-	p := newPixels(mascotWidth, mascotHeight+headroom)
+	p := newPixels(snoreWidth+mascotWidth, mascotHeight+headroom)
 	paint := func(row int, line string) {
 		at := headroom + row - lift
 		switch {
@@ -114,7 +105,7 @@ func (v *view) mascot(x, y int, mood Mood, age time.Duration) {
 		}
 		for col, r := range line {
 			if c, ok := v.colors[r]; ok {
-				p.set(col, at, c)
+				p.set(snoreWidth+col, at, c)
 			}
 		}
 	}
@@ -125,7 +116,10 @@ func (v *view) mascot(x, y int, mood Mood, age time.Duration) {
 	for i, line := range face {
 		paint(faceTop+i, line)
 	}
-	v.pixels(x+snore, y, p)
+	if mood == Asleep {
+		v.snore(p, seconds)
+	}
+	v.pixels(x, y, p)
 }
 
 // hop es el salto: se agacha, sube, cae, se aplasta y rebota un poco.
@@ -147,15 +141,28 @@ func hop(t float64) (lift, squash int) {
 	return 0, 1
 }
 
-// snore suelta una z cada medio segundo; suben y se agrandan.
-func (v *view) snore(x, y int, seconds float64) {
-	step := int(seconds*2) % 6
-	for i, z := range []struct {
-		dx, dy int
-		r      rune
-	}{{6, 5, 'z'}, {4, 3, 'z'}, {1, 1, 'Z'}} {
-		if step > i {
-			v.SetContent(x+z.dx, y+z.dy, z.r, nil, v.on(v.snoreColor).Bold(true))
+var zzz = []struct {
+	x, y  int
+	shape []string
+}{
+	{11, 9, []string{"####", "..#.", ".#..", "####"}},
+	{6, 4, []string{"#####", "...#.", "..#..", ".#...", "#####"}},
+	{0, 0, []string{"######", "....#.", "...#..", "..#...", ".#....", "######"}},
+}
+
+// snore suelta una z cada medio segundo, de la pequeña a la grande.
+func (v *view) snore(p *pixels, seconds float64) {
+	step := int(seconds*2) % 7
+	for i, z := range zzz {
+		if step <= i {
+			break
+		}
+		for row, line := range z.shape {
+			for col, dot := range line {
+				if dot == '#' {
+					p.set(z.x+col, z.y+row, v.snoreColor)
+				}
+			}
 		}
 	}
 }
@@ -168,9 +175,10 @@ var mascotColors = map[rune]tcell.Color{
 	'y': hex(0xffd23a), 'e': hex(0x3a1020), 'w': hex(0xffffff),
 }
 
-// Con 16 colores no hay naranja: el amarillo es lo que más se le acerca.
+// Con 16 colores no hay naranja: el amarillo es lo que más se le acerca. Van
+// planos, porque los tonos de sombra de esas consolas quedan demasiado distintos.
 var mascotColors16 = map[rune]tcell.Color{
-	'o': tcell.ColorBlack, 'O': tcell.ColorYellow, 'd': tcell.ColorOlive,
-	'p': tcell.ColorFuchsia, 'q': tcell.ColorPurple, 'g': tcell.ColorLime, 'h': tcell.ColorGreen,
+	'o': tcell.ColorBlack, 'O': tcell.ColorYellow, 'd': tcell.ColorYellow,
+	'p': tcell.ColorFuchsia, 'q': tcell.ColorFuchsia, 'g': tcell.ColorLime, 'h': tcell.ColorLime,
 	'y': tcell.ColorWhite, 'e': tcell.ColorBlack, 'w': tcell.ColorWhite,
 }
