@@ -1,0 +1,2 @@
+# Quien esté en el grupo "input" puede escribir teclas en la computadora conectada.
+KERNEL=="hidg[0-9]*", GROUP="input", MODE="0660"

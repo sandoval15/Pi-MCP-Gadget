@@ -1,0 +1,23 @@
+[Unit]
+Description=Red (10.55.0.1), disco y teclado de la Pi por USB
+# Sin las dependencias normales arranca en cuanto la SD admite escritura: hasta
+# entonces, Windows ve un USB que no contesta y avisa de que no lo reconoce.
+DefaultDependencies=no
+Wants=sys-kernel-config.mount
+After=systemd-remount-fs.service sys-kernel-config.mount
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+RuntimeDirectory=pi-usb
+ExecStartPre=/usr/local/sbin/pi-usb-gadget start
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/dev/null --port=0 \
+    --interface=usb0 --except-interface=lo --bind-interfaces --dhcp-authoritative \
+    --dhcp-range=10.55.0.2,10.55.0.6,255.255.255.248,1h --dhcp-option=3 --dhcp-option=6 \
+    --dhcp-leasefile=/run/pi-usb/leases
+ExecStopPost=/usr/local/sbin/pi-usb-gadget stop
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
