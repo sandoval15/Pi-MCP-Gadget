@@ -65,7 +65,7 @@ var (
 		".....ee.....ee",
 	}
 	faceAwake = []string{
-		".....we.....we",
+		".....ee.....ee",
 		".....ee.e.e.ee",
 		"...qq....e....qq",
 	}
@@ -170,7 +170,7 @@ func hex(c int32) tcell.Color { return tcell.NewHexColor(c) }
 var mascotColors = map[rune]tcell.Color{
 	'o': hex(0x3a1a4d), 'O': hex(0xffa347), 'd': hex(0xff8636),
 	'p': hex(0xff7096), 'q': hex(0xe85584), 'g': hex(0x62bd2f), 'h': hex(0x2f9a45),
-	'y': hex(0xffd23a), 'e': hex(0x3a1020), 'w': hex(0xffffff),
+	'y': hex(0xffd23a), 'e': hex(0x3a1020),
 }
 
 // Con 16 colores no hay naranja: el amarillo es lo que más se le acerca. Van
@@ -178,5 +178,5 @@ var mascotColors = map[rune]tcell.Color{
 var mascotColors16 = map[rune]tcell.Color{
 	'o': tcell.ColorBlack, 'O': tcell.ColorYellow, 'd': tcell.ColorYellow,
 	'p': tcell.ColorFuchsia, 'q': tcell.ColorFuchsia, 'g': tcell.ColorLime, 'h': tcell.ColorLime,
-	'y': tcell.ColorWhite, 'e': tcell.ColorBlack, 'w': tcell.ColorWhite,
+	'y': tcell.ColorWhite, 'e': tcell.ColorBlack,
 }
