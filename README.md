@@ -71,3 +71,7 @@ test/       pruebas
 ```
 
 Para añadir una herramienta: una función en `tools/` que devuelva un `mcp.Tool` y registrarla en `main.go`.
+
+## Licencia
+
+[MIT](LICENSE)
