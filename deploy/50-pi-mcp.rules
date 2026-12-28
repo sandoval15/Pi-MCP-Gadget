@@ -1,0 +1,12 @@
+// Deja que el servidor MCP apague y reinicie la Pi, y nada más.
+// "multiple-sessions" hace falta cuando hay alguien dentro por SSH.
+polkit.addRule(function (action, subject) {
+    if (subject.user === "pi-mcp" && [
+        "org.freedesktop.login1.power-off",
+        "org.freedesktop.login1.power-off-multiple-sessions",
+        "org.freedesktop.login1.reboot",
+        "org.freedesktop.login1.reboot-multiple-sessions"
+    ].indexOf(action.id) >= 0) {
+        return polkit.Result.YES;
+    }
+});

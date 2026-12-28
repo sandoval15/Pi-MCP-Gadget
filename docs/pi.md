@@ -26,6 +26,7 @@ que lanzarlo entrando por WiFi.
 |---|---|---|
 | `/usr/local/bin/pi-mcp` | se compila de `main.go` | Servidor MCP |
 | `/etc/systemd/system/pi-mcp.service` | `deploy/pi-mcp.service` | Lo arranca con el usuario `pi-mcp`, sin privilegios |
+| `/etc/polkit-1/rules.d/50-pi-mcp.rules` | `deploy/50-pi-mcp.rules` | Ese usuario puede apagar y reiniciar la Pi sin ser root |
 | `/etc/pi-mcp/token` | lo genera `deploy/install.sh` | **Secreto.** Token de acceso al MCP |
 | Paquete `tailscale` y Funnel | `deploy/tailscale/install.sh` | HTTPS público hacia `127.0.0.1:8080` |
 | `/usr/local/sbin/pi-usb-gadget` | `deploy/usb/gadget.sh` | Describe al kernel los tres dispositivos USB |

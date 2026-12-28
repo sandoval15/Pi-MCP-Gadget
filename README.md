@@ -39,6 +39,11 @@ escrito en Go sobre la biblioteca estándar, sin dependencias ([por qué](docs/t
 | `status` | Estado de la Pi: modelo, temperatura, RAM, disco, carga y tiempo encendida |
 | `pc_status` | Si hay una computadora lista y cuál es su sistema, su shell, su usuario y su carpeta |
 | `exec` | Ejecuta un comando en la computadora, nunca en la Pi |
+| `power_off` | Apaga la Pi para poder desconectarla. Para encenderla hay que quitarle y ponerle la corriente |
+| `reboot` | Reinicia la Pi. Vuelve sola en unos dos minutos |
+
+`power_off` y `reboot` empiezan a los cinco segundos, para que la respuesta llegue antes de que caiga la red. Si hay
+comandos de `exec` en marcha se niegan, salvo con `force`.
 
 Admite las versiones `2026-07-28`, `2025-11-25` y `2025-06-18` de MCP. Responde siempre con JSON: no hay
 streams ni `subscriptions/listen`.
@@ -49,6 +54,8 @@ streams ni `subscriptions/listen`.
 2. Si no tiene internet, abre `http://10.55.0.1` y elige un WiFi. La primera visita crea la contraseña de la página.
 3. Abre `PI-MCP.exe` en la unidad PI-MCP y espera a que diga "Conectada".
 4. Pídele algo al servicio de IA. Cuando llegue un comando, **S** lo permite y **N** lo rechaza.
+5. Para desconectarla, expulsa la unidad PI-MCP si copiaste algo en ella, pídele al servicio de IA que apague la Pi y
+   espera a que su luz verde quede apagada del todo.
 
 > **Quien tenga el token del MCP puede pedir comandos en la computadora mientras el programa esté abierto**, con los
 > permisos de quien lo abrió. Lee [la parte de seguridad](docs/exec.md#seguridad) antes de usar el modo automático.

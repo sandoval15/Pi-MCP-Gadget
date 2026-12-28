@@ -16,7 +16,7 @@ import (
 	"pi-mcp-gadget/tools"
 )
 
-const version = "0.2.0"
+const version = "0.3.0"
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "dirección de escucha (solo localhost)")
@@ -43,6 +43,8 @@ func run(addr, tokenFile, socket string) error {
 	pc := backend.NewClient(socket)
 	server.AddTool(tools.PCStatus(pc))
 	server.AddTool(tools.Exec(pc))
+	server.AddTool(tools.PowerOff(pc, tools.Logind))
+	server.AddTool(tools.Reboot(pc, tools.Logind))
 
 	mux := http.NewServeMux()
 	mux.Handle("/mcp", mcp.NewHandler(server, token))
