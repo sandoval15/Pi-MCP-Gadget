@@ -1,13 +1,7 @@
 package ui
 
-import (
-	"strings"
+import "strings"
 
-	"github.com/gdamore/tcell/v2"
-)
-
-// Cada # es medio carácter de alto: con ▀ se pintan dos filas en una, la de
-// arriba con el color de letra y la de abajo con el de fondo.
 var logo = join(
 	letter{"#####.", "##..##", "##..##", "##..##", "#####.", "##....", "##....", "##...."},
 	letter{"####", ".##.", ".##.", ".##.", ".##.", ".##.", ".##.", "####"},
@@ -16,6 +10,8 @@ var logo = join(
 	letter{".####.", "##..##", "##....", "##....", "##....", "##....", "##..##", ".####."},
 	letter{"#####.", "##..##", "##..##", "##..##", "#####.", "##....", "##....", "##...."},
 )
+
+const logoWidth = 43
 
 type letter [8]string
 
@@ -32,19 +28,13 @@ func join(letters ...letter) letter {
 }
 
 func (v *view) logo(x, y int, shift float64) {
-	for row := 0; row < len(logo); row += 2 {
-		for col := range logo[row] {
-			color := func(r int) tcell.Color {
-				if logo[r][col] != '#' {
-					return v.back
-				}
-				return v.blend(float64(col)/90 + float64(r)/60 - shift)
+	p := newPixels(logoWidth, len(logo))
+	for row, line := range logo {
+		for col, dot := range line {
+			if dot == '#' {
+				p.set(col, row, v.blend(float64(col)/90+float64(row)/60-shift))
 			}
-			top, bottom := color(row), color(row+1)
-			if top == v.back && bottom == v.back {
-				continue
-			}
-			v.SetContent(x+col, y+row/2, '▀', nil, tcell.StyleDefault.Foreground(top).Background(bottom))
 		}
 	}
+	v.pixels(x, y, p)
 }

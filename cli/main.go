@@ -38,10 +38,9 @@ func run() error {
 	ticker := time.NewTicker(80 * time.Millisecond)
 	defer ticker.Stop()
 
-	start := time.Now()
 	d := newDemo()
 	for {
-		ui.Draw(screen, &d.model, time.Since(start))
+		ui.Draw(screen, &d.model, time.Now())
 		select {
 		case <-ticker.C:
 			d.tick(time.Now())
