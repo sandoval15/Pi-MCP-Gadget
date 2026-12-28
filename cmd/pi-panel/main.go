@@ -8,7 +8,6 @@ import (
 	"flag"
 	"fmt"
 	"log"
-	"net"
 	"net/http"
 	"os/signal"
 	"strings"
@@ -16,6 +15,7 @@ import (
 	"time"
 
 	"pi-mcp-gadget/panel"
+	"pi-mcp-gadget/usbnet"
 	"pi-mcp-gadget/wifi"
 )
 
@@ -78,8 +78,7 @@ func serve(addr, device, password string, manager *wifi.Manager) error {
 	if err != nil {
 		return err
 	}
-	config := net.ListenConfig{Control: bindToDevice(device)}
-	listener, err := config.Listen(context.Background(), "tcp", addr)
+	listener, err := usbnet.Listen(addr, device)
 	if err != nil {
 		return err
 	}

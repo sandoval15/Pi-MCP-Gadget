@@ -11,6 +11,8 @@ archivo del repositorio lo hace. Ningún secreto está aquí: se crean o se escr
 4. [`deploy/usb/install.sh`](../deploy/usb/install.sh): red, disco y teclado por USB. Pide reiniciar la
    primera vez.
 5. [`deploy/panel/install.sh`](../deploy/panel/install.sh): página del WiFi. Necesita el paso 4.
+6. [`deploy/backend/install.sh`](../deploy/backend/install.sh): comandos hacia la computadora. Necesita los pasos
+   2 y 4.
 
 Todos se pueden repetir para actualizar. El del USB corta la conexión por el cable mientras se reinicia: hay
 que lanzarlo entrando por WiFi.
@@ -33,6 +35,9 @@ que lanzarlo entrando por WiFi.
 | `/etc/systemd/system/pi-panel.service` | `deploy/panel/pi-panel.service` | La arranca con el usuario `pi-panel` |
 | `/etc/polkit-1/rules.d/50-pi-panel.rules` | `deploy/panel/50-pi-panel.rules` | Ese usuario puede cambiar el WiFi sin ser root |
 | `/var/lib/pi-panel/password` | la crea la página en la primera visita | **Secreto.** Contraseña de la página, derivada |
+| `/usr/local/bin/pi-backend` | se compila de `cmd/pi-backend` | Lleva los comandos de `exec` a la computadora |
+| `/etc/systemd/system/pi-backend.service` | `deploy/backend/pi-backend.service` | Lo arranca con el usuario `pi-backend` |
+| `/run/pi-backend/mcp.sock` | lo crea el servicio | Entrada de los comandos; solo la abre el grupo `pi-mcp` |
 
 Las redes WiFi que se añaden desde la página las guarda NetworkManager en
 `/etc/NetworkManager/system-connections/`, con sus claves.
@@ -56,6 +61,12 @@ Medido en una Zero W conectada a Windows 10: los tres dispositivos se presentan 
 arrancar. Justo antes, Windows puede avisar durante uno o dos segundos de que no reconoce el dispositivo.
 
 Quien entre a la Pi con un usuario del grupo `input` puede escribir en la computadora conectada.
+
+## Comandos hacia la computadora
+
+`pi-backend` escucha en `10.55.0.1:8081` atado a `usb0`: ni el WiFi ni el túnel llegan a él. Cada comando queda en
+el registro, recortado a 200 caracteres, con su resultado: `journalctl -u pi-backend`. Para cortar `exec` sin tocar
+lo demás: `sudo systemctl disable --now pi-backend`.
 
 ## Cambios que conviene recordar
 

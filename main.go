@@ -10,24 +10,26 @@ import (
 	"syscall"
 	"time"
 
+	"pi-mcp-gadget/backend"
 	"pi-mcp-gadget/config"
 	"pi-mcp-gadget/mcp"
 	"pi-mcp-gadget/tools"
 )
 
-const version = "0.1.0"
+const version = "0.2.0"
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8080", "dirección de escucha (solo localhost)")
 	tokenFile := flag.String("token-file", "/etc/pi-mcp/token", "fichero con el token de acceso")
+	socket := flag.String("backend", "/run/pi-backend/mcp.sock", "socket de pi-backend")
 	flag.Parse()
 
-	if err := run(*addr, *tokenFile); err != nil {
+	if err := run(*addr, *tokenFile, *socket); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run(addr, tokenFile string) error {
+func run(addr, tokenFile, socket string) error {
 	if err := config.CheckLoopback(addr); err != nil {
 		return err
 	}
@@ -38,6 +40,9 @@ func run(addr, tokenFile string) error {
 
 	server := mcp.NewServer("pi-mcp", version)
 	server.AddTool(tools.Status())
+	pc := backend.NewClient(socket)
+	server.AddTool(tools.PCStatus(pc))
+	server.AddTool(tools.Exec(pc))
 
 	mux := http.NewServeMux()
 	mux.Handle("/mcp", mcp.NewHandler(server, token))

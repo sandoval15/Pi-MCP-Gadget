@@ -1,8 +1,8 @@
-package main
+package usbnet
 
 import "syscall"
 
-// bindToDevice limita la página a una interfaz. No basta con la IP: Linux
+// bindToDevice limita el puerto a una interfaz. No basta con la IP: Linux
 // acepta por el WiFi paquetes dirigidos a la dirección de usb0.
 func bindToDevice(device string) func(network, address string, c syscall.RawConn) error {
 	if device == "" {

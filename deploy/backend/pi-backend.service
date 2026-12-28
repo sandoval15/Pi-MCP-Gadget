@@ -1,0 +1,24 @@
+[Unit]
+Description=Lleva los comandos del MCP a la computadora (10.55.0.1:8081, solo por USB)
+# Si se rehace usb0, el socket queda atado a la interfaz vieja: reinicia con ella.
+PartOf=pi-usb.service
+After=pi-usb.service
+
+[Service]
+User=pi-backend
+# El grupo del servidor MCP es el único que puede abrir el socket de los comandos.
+Group=pi-mcp
+UMask=0007
+RuntimeDirectory=pi-backend
+RuntimeDirectoryMode=0750
+ExecStart=/usr/local/bin/pi-backend
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target pi-usb.service
