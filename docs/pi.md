@@ -14,7 +14,10 @@ archivo del repositorio lo hace. Ningún secreto está aquí: se crean o se escr
 6. [`deploy/backend/install.sh`](../deploy/backend/install.sh): comandos hacia la computadora. Necesita los pasos
    2 y 4.
 
-Todos se pueden repetir para actualizar. El del USB corta la conexión por el cable mientras se reinicia: hay
+Los pasos 1 a 6 no copian el programa de la computadora: se copia al final desde ella
+([cómo](../README.md#3-copiar-el-programa-a-la-unidad-pi-mcp)).
+
+Todos los instaladores se pueden repetir para actualizar. El del USB corta la conexión por el cable mientras se reinicia: hay
 que lanzarlo entrando por WiFi.
 
 ## Qué queda en la Pi
@@ -62,16 +65,49 @@ arrancar. Justo antes, Windows puede avisar durante uno o dos segundos de que no
 
 Quien entre a la Pi con un usuario del grupo `input` puede escribir en la computadora conectada.
 
-## Comandos hacia la computadora
+## Página del WiFi
 
-`pi-backend` escucha en `10.55.0.1:8081` atado a `usb0`: ni el WiFi ni el túnel llegan a él. Cada comando queda en
-el registro, recortado a 200 caracteres, con su resultado: `journalctl -u pi-backend`. Para cortar `exec` sin tocar
-lo demás: `sudo systemctl disable --now pi-backend`.
+En `http://10.55.0.1`, solo por el cable: ni el WiFi ni el túnel llegan a ella. La primera visita crea su contraseña, de
+8 caracteres o más. Permite buscar redes, conectarse, guardar una para más tarde y olvidar las que ya no sirven. La
+Zero W solo ve redes de 2,4 GHz.
+
+Corre con el usuario `pi-panel`, que solo puede cambiar el WiFi. Si se olvida la contraseña:
+
+```bash
+sudo rm /var/lib/pi-panel/password
+sudo systemctl restart pi-panel
+```
+
+## Puertos
+
+| Dirección | Quién escucha | Quién llega |
+|---|---|---|
+| `127.0.0.1:8080` | `pi-mcp` | La propia Pi y, con el token, internet a través del túnel |
+| `10.55.0.1:80` | `pi-panel` | La computadora, por el cable |
+| `10.55.0.1:8081` | `pi-backend` | La computadora, por el cable ([exec](exec.md)) |
+| Puerto 22 | SSH | La red local y el cable; con la configuración de ejemplo, solo con clave |
+
+## Si algo falla
+
+```bash
+systemctl status pi-mcp pi-usb pi-panel pi-backend
+journalctl -u pi-backend -n 30        # o el servicio que falle
+tailscale funnel status
+```
+
+| Síntoma | Qué mirar |
+|---|---|
+| La computadora no ve nada | El cable debe ser de datos e ir al puerto USB, no a PWR IN. Espera un minuto |
+| Windows avisa de un USB desconocido al arrancar | Es normal durante uno o dos segundos |
+| La página o el programa no conectan | Que `ping 10.55.0.1` responda desde la computadora |
+| El programa dice que ya hay otro conectado | Está abierto en otra ventana. Tras un corte, espera 15 segundos |
+| `exec` dice que no hay ninguna computadora | Hay que abrir el programa de la unidad PI-MCP |
+| El servicio de IA no llega a la Pi | El WiFi de la Pi y `tailscale funnel status` |
 
 ## Cambios que conviene recordar
 
 - Con cloud-init desactivado, editar `user-data` o `network-config` en la SD ya no tiene efecto. Para
   reactivarlo: `sudo rm /etc/cloud/cloud-init.disabled`.
-- La página del WiFi solo atiende por el cable. Si se olvida su contraseña, se borra
-  `/var/lib/pi-panel/password` y se reinicia `pi-panel`.
+- `deploy/usb/install.sh` guarda una copia de `config.txt` en `/boot/firmware/config.txt.antes-usb` la primera vez.
+- No actives `rpi-usb-gadget`, que viene con Raspberry Pi OS: ocupa el único controlador USB y deja fuera a `pi-usb`.
 - Al cambiar las funciones USB hay que subir `bcdDevice` en `gadget.sh`: Windows recuerda los descriptores.

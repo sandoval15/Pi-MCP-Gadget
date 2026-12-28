@@ -1,11 +1,13 @@
 # Elección de tecnología
 
 > Decidido el 2026-12-26: **Go**, con el protocolo MCP escrito a mano sobre la biblioteca estándar.
+>
+> Decidido el 2026-12-27: el programa de la computadora, también en Go, pero con la **1.20** y **tcell**.
 
 ## Qué tiene que cumplir
 
 - **Pi Zero W**: ARMv6 y 512 MB de RAM.
-- **Relay** en el equipo anfitrión, posiblemente de 32 bits.
+- **Programa en la computadora** a la que se conecta, que puede ser de 32 bits y con un Windows viejo.
 - El servidor queda expuesto por un túnel y ejecuta comandos: los fallos de memoria cuentan como
   fallos de seguridad.
 - La parte USB la hace el kernel de Linux (configfs y dispositivos como `/dev/hidg0` o `/dev/ttyGS0`).
@@ -18,7 +20,7 @@
 | SDK oficial de MCP | Tier 1 | Tier 1 | No está en la lista | No está en la lista | No está en la lista |
 | HTTP y JSON en la biblioteca estándar | Sí | No | Sí | No | No |
 | ARMv6 Linux | `GOARM=6` | Tier 2: se garantiza que compila, no que se prueba | Compila cruzado | Falta un compilador cruzado | Falta un compilador cruzado |
-| Windows de 32 bits | Windows 10+ | Windows 10+; Windows 7 con un target aparte | Existe el target | Falta un MinGW de 32 bits | Falta un MinGW de 32 bits |
+| Windows de 32 bits | Windows 10+; Windows 7 con Go 1.20 | Windows 10+; Windows 7 con un target aparte | Existe el target | Falta un MinGW de 32 bits | Falta un MinGW de 32 bits |
 | Seguridad de memoria | Sí, con GC | Sí, sin GC | Parcial | Manual | Manual |
 | Instalado en este equipo | 1.26.4 | No | No | gcc, solo 64 bits | gcc, solo 64 bits |
 
@@ -43,7 +45,10 @@ seguidas hechas desde la propia Pi, sin túnel:
 | Tiempo de respuesta, percentil 95 | 17 ms |
 | Binario | 6,0 MB |
 
-Sin medir en la Pi: el SDK oficial, los otros lenguajes y el túnel.
+Con todo instalado, el 2026-12-28 y en reposo: `pi-mcp`, `pi-panel` y `pi-backend` ocupan unos 6 MB de RAM cada uno,
+y el túnel (`tailscaled`), 33 MB. Quedaban 294 MB disponibles.
+
+Sin medir en la Pi: el SDK oficial y los otros lenguajes.
 
 ## Implicaciones
 
@@ -59,7 +64,24 @@ Sin medir en la Pi: el SDK oficial, los otros lenguajes y el túnel.
 ## Decisión
 
 **Go**, sin dependencias. La RAM no obliga a evitar el GC y el mismo compilador saca los binarios de la Pi
-y del relay. El relay podría escribirse en otro lenguaje, porque solo comparte el protocolo.
+y de la computadora. El programa de la computadora podría escribirse en otro lenguaje, porque solo comparte
+[el protocolo](exec.md#escribir-otro-cliente).
+
+## El programa de la computadora
+
+Tiene que abrirse en cualquier equipo sin instalar nada, también en Windows Server 2012, y dibujar una pantalla con
+color.
+
+- **Go 1.20**: es la última versión que admite Windows 7, 8 y Server 2008 R2 y 2012; desde la 1.21 hace falta
+  Windows 10 o Server 2016. Por eso `cli/` es un módulo aparte: el resto usa Go 1.26. A cambio, esa versión ya no
+  recibe correcciones. El programa solo se conecta a la Pi, por el cable, y eso limita lo expuesto.
+- **tcell 2.7.4**: en las consolas sin secuencias VT dibuja con la API de Windows y 16 colores. Las versiones
+  más nuevas exigen un Go posterior.
+- **Bubble Tea** se descartó: su versión 2 exige un Go más nuevo y secuencias VT, que la consola de Server 2012 no
+  entiende.
+- **Un solo `.exe` de 32 bits**, de 5,5 MB, que también sirve en los Windows de 64 bits.
+
+Esas versiones viejas de Windows están sin probar en un equipo real.
 
 ## Fuentes
 
