@@ -1,0 +1,13 @@
+# Copia este archivo como "network-config" en la partición de arranque de la SD.
+# La Zero W solo ve redes de 2,4 GHz.
+network:
+  version: 2
+  wifis:
+    wlan0:
+      dhcp4: true
+      # Código de tu país, para usar los canales permitidos.
+      regulatory-domain: "XX"
+      access-points:
+        "NOMBRE_DE_TU_WIFI":
+          password: "CLAVE_DE_TU_WIFI"
+      optional: true

@@ -1,0 +1,21 @@
+#cloud-config
+# Primer encendido: copia este archivo como "user-data" en la partición de arranque
+# de la SD (bootfs). Raspberry Pi Imager genera uno equivalente.
+hostname: pi-mcp
+manage_etc_hosts: true
+packages:
+  - avahi-daemon
+timezone: Etc/UTC
+user:
+  name: usuario
+  shell: /bin/bash
+  lock_passwd: false
+  # Hash, no la contraseña: openssl passwd -6
+  passwd: "PEGA_AQUI_EL_HASH"
+  ssh_authorized_keys:
+    - "PEGA_AQUI_TU_CLAVE_PUBLICA"
+  sudo: null
+# Por SSH solo se entra con la clave.
+ssh_pwauth: false
+runcmd:
+  - [systemctl, enable, --now, ssh]
