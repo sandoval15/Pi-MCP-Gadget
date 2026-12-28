@@ -73,7 +73,7 @@ func TestOutputFollowsTheEnd(t *testing.T) {
 		m.Output = append(m.Output, Line{Text: "línea"})
 	}
 	m.Output = append(m.Output, Line{Text: "ÚLTIMA"})
-	has(t, render(t, 80, 25, m), "ÚLTIMA")
+	has(t, render(t, 80, 25, m), "> x", "ÚLTIMA")
 }
 
 func TestMascotMoods(t *testing.T) {

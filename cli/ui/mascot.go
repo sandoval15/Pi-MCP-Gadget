@@ -20,8 +20,8 @@ const (
 const (
 	mascotWidth  = 20
 	mascotHeight = 18
-	headroom     = 4  // puntos libres encima, para el salto
-	snoreWidth   = 16 // puntos libres a la izquierda, para las zzz
+	headroom     = 4 // puntos libres encima, para el salto
+	snoreWidth   = 7 // puntos libres a la derecha, para las z
 	mascotRows   = (mascotHeight + headroom) / 2
 
 	wakeTime = 1100 * time.Millisecond
@@ -105,7 +105,7 @@ func (v *view) mascot(x, y int, mood Mood, age time.Duration) {
 		}
 		for col, r := range line {
 			if c, ok := v.colors[r]; ok {
-				p.set(snoreWidth+col, at, c)
+				p.set(col, at, c)
 			}
 		}
 	}
@@ -141,26 +141,22 @@ func hop(t float64) (lift, squash int) {
 	return 0, 1
 }
 
-var zzz = []struct {
-	x, y  int
-	shape []string
-}{
-	{11, 9, []string{"####", "..#.", ".#..", "####"}},
-	{6, 4, []string{"#####", "...#.", "..#..", ".#...", "#####"}},
-	{0, 0, []string{"######", "....#.", "...#..", "..#...", ".#....", "######"}},
-}
+// Las dos z, de abajo arriba. Con menos de 4 puntos ya no parecen una z.
+var zs = [][2]int{{17, 6}, {22, 1}}
 
-// snore suelta una z cada medio segundo, de la pequeña a la grande.
+var z = []string{"####", "..#.", ".#..", "####"}
+
+// snore suelta una z, luego otra más arriba, y se van en el mismo orden.
 func (v *view) snore(p *pixels, seconds float64) {
-	step := int(seconds*2) % 7
-	for i, z := range zzz {
-		if step <= i {
-			break
+	step := int(seconds*1.6) % 5
+	for i, at := range zs {
+		if step <= i || step > i+2 {
+			continue
 		}
-		for row, line := range z.shape {
+		for row, line := range z {
 			for col, dot := range line {
 				if dot == '#' {
-					p.set(z.x+col, z.y+row, v.snoreColor)
+					p.set(at[0]+col, at[1]+row, v.snoreColor)
 				}
 			}
 		}

@@ -16,7 +16,7 @@ usar Claude Code. El protocolo está escrito a mano sobre la biblioteca estánda
 | Gadget USB: red, disco y teclado a la vez | Hecho |
 | Página para elegir el WiFi, por el cable USB | Hecha |
 | Herramientas MCP para el disco y el teclado | Pendientes |
-| Programa de la computadora, en la unidad PI-MCP | Pendiente; hay un cliente de prueba |
+| Programa de la computadora, en la unidad PI-MCP | Hecho |
 
 Admite las versiones `2026-07-28`, `2025-11-25` y `2025-06-18` de MCP. Responde siempre con JSON: no hay
 streams ni `subscriptions/listen`.
@@ -73,11 +73,24 @@ Claude → pi-mcp → socket Unix → pi-backend → cable USB → programa abie
 pueden pedir comandos.
 
 **Quien tenga el token del MCP puede ejecutar comandos en la computadora mientras el programa esté abierto**, con
-los permisos de quien lo abrió. Para probarlo sin el programa definitivo, que pregunta antes de cada comando:
+los permisos de quien lo abrió. El programa pregunta antes de cada comando; el modo automático se activa a mano cada
+vez que se abre.
+
+### El programa de la computadora
+
+Está en `cli/`, un módulo aparte que se compila con **Go 1.20**: es el último que funciona en Windows Server 2012, y
+con el backend solo comparte los mensajes HTTP. La pantalla usa [tcell](https://github.com/gdamore/tcell), que también
+sabe dibujar en las consolas anteriores a Windows 10, con 16 colores.
 
 ```bash
-go run ./cmd/pi-exec-prueba
+go install golang.org/dl/go1.20.14@latest && go1.20.14 download
+cd cli
+go1.20.14 test ./...
+go1.20.14 run ./build    # deja los programas en cli/dist
 ```
+
+`PI-MCP.exe` se copia a la unidad PI-MCP desde la computadora, no desde la Pi. Sirve para Windows de 32 y 64 bits. En
+Linux hay que copiarlo antes al disco si la unidad está montada sin permiso de ejecución.
 
 ### Estructura
 
@@ -90,6 +103,7 @@ wifi/       redes WiFi mediante NetworkManager
 panel/      página web del WiFi (cmd/pi-panel es su programa)
 backend/    lleva los comandos de exec a la computadora (cmd/pi-backend es su programa)
 usbnet/     puertos que solo atienden por el cable USB
+cli/        programa de la computadora, en su propio módulo de Go 1.20
 deploy/     servicios de systemd e instaladores: MCP, tailscale/, usb/, panel/, backend/ y cloud-init/
 test/       pruebas
 ```

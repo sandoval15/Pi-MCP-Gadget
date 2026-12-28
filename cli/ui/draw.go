@@ -16,17 +16,43 @@ const (
 // view añade a la pantalla lo que falta para dibujar. Solo se usan caracteres
 // de la página de códigos 437: los tienen hasta las fuentes de las consolas viejas.
 type view struct {
-	tcell.Screen
 	theme
+	w, h  int
+	cells []cell
+}
+
+type cell struct {
+	r     rune
+	style tcell.Style
+}
+
+func (v *view) set(x, y int, r rune, st tcell.Style) {
+	if x >= 0 && x < v.w && y >= 0 && y < v.h {
+		v.cells[y*v.w+x] = cell{r, st}
+	}
+}
+
+// show pasa a la pantalla solo lo que cambió. Borrarla en cada cuadro obligaría
+// a tcell a repintar todas las letras, que en una consola de Windows es lento.
+func (v *view) show(s tcell.Screen) {
+	for i, c := range v.cells {
+		x, y := i%v.w, i/v.w
+		if r, _, st, _ := s.GetContent(x, y); r != c.r || st != c.style {
+			s.SetContent(x, y, c.r, nil, c.style)
+		}
+	}
+	s.Show()
 }
 
 func Draw(s tcell.Screen, m *Model, now time.Time) {
-	v := &view{s, themeFor(s.Colors())}
-	s.SetStyle(v.on(v.plain))
-	s.Clear()
-	defer s.Show()
-
 	width, height := s.Size()
+	v := &view{theme: themeFor(s.Colors()), w: width, h: height, cells: make([]cell, width*height)}
+	s.SetStyle(v.on(v.plain))
+	for i := range v.cells {
+		v.cells[i] = cell{' ', v.on(v.plain)}
+	}
+	defer v.show(s)
+
 	if width < minWidth || height < minHeight {
 		v.put(1, 1, width-2, v.on(v.warn), fmt.Sprintf("Agranda la ventana: %dx%d, mínimo %dx%d", width, height, minWidth, minHeight))
 		return
@@ -35,8 +61,8 @@ func Draw(s tcell.Screen, m *Model, now time.Time) {
 	x := (width - w) / 2
 	seconds := float64(now.UnixMilli()%3_600_000) / 1000
 
-	v.mascot(x+1, 0, m.mood, now.Sub(m.since))
-	side := x + snoreWidth + mascotWidth + 4
+	v.mascot(x, 0, m.mood, now.Sub(m.since))
+	side := x + snoreWidth + mascotWidth + 2
 	v.status(side, 3, x+w-side-1, m, seconds)
 	v.panelBox(x, mascotRows, w, height-mascotRows-1, m, seconds)
 	v.keys(x+1, height-1, w-2, m)
@@ -60,7 +86,7 @@ func (v *view) put(x, y, w int, st tcell.Style, s string) int {
 		runes = append(runes[:w-1], '»')
 	}
 	for _, r := range runes {
-		v.SetContent(x, y, r, nil, st)
+		v.set(x, y, r, st)
 		x++
 	}
 	return x
@@ -68,8 +94,12 @@ func (v *view) put(x, y, w int, st tcell.Style, s string) int {
 
 func (v *view) status(x, y, w int, m *Model, seconds float64) {
 	if m.Phase == Connecting {
+		problem := m.Problem
+		if problem == "" {
+			problem = "Conecta el cable USB"
+		}
 		v.put(x, y, w, v.on(v.warn).Bold(true), "■ Buscando la Pi")
-		v.put(x, y+1, w, v.on(v.dim), "■ Conecta el cable USB")
+		v.put(x, y+1, w, v.on(v.dim), "■ "+problem)
 	} else {
 		v.put(x, y, w, v.on(v.ok).Bold(true), "■ Conectada")
 		if m.Auto {
@@ -91,7 +121,7 @@ func (v *view) status(x, y, w int, m *Model, seconds float64) {
 				r = '■'
 			}
 		}
-		v.SetContent(x+3+i, y+3, r, nil, v.on(c))
+		v.set(x+3+i, y+3, r, v.on(c))
 	}
 	v.put(x+4+length, y+3, 2, v.on(v.plain), "PC")
 }
@@ -115,7 +145,7 @@ func (v *view) box(x, y, w, h int, title string, border tcell.Color) {
 			case left || right:
 				r = '│'
 			}
-			v.SetContent(x+col, y+row, r, nil, st)
+			v.set(x+col, y+row, r, st)
 		}
 	}
 	v.put(x+2, y, w-4, v.in(v.plain).Bold(true), " "+title+" ")
@@ -135,11 +165,11 @@ func (v *view) panelBox(x, y, w, h int, m *Model, seconds float64) {
 		rows -= 2
 	case m.Phase == Connecting:
 		v.box(x, y, w, h, "Conexión", v.border)
-		v.put(x+2, y+2, inner, v.in(v.warn), spin+" Esperando a la Pi en 10.55.0.1")
+		v.put(x+2, y+2, inner, v.in(v.warn), spin+" Esperando a la Pi en "+m.Address)
 		v.bar(x+2, y+4, inner, seconds)
 		return
 	case m.Phase == Asking:
-		v.box(x, y, w, h, "Claude quiere ejecutar · "+left, v.accent)
+		v.box(x, y, w, h, "El servicio quiere ejecutar un comando · "+left, v.accent)
 		at := v.button(x+2, buttons, "S", "Permitir", v.ok)
 		at = v.button(at+2, buttons, "N", "Rechazar", v.bad)
 		v.button(at+2, buttons, "A", "Automático", v.warn)
@@ -162,7 +192,7 @@ func (v *view) bar(x, y, w int, seconds float64) {
 		if d := head - i; d >= 0 && d < 16 {
 			c = v.blend(0.5 - float64(d)/32)
 		}
-		v.SetContent(x+i, y, '▄', nil, v.in(c))
+		v.set(x+i, y, '▄', v.in(c))
 	}
 }
 
@@ -195,7 +225,7 @@ func (v *view) lines(m *Model, w int) []styled {
 		}
 	}
 	if m.Confirm {
-		add(v.in(v.warn), "", "", "Claude ejecutará comandos en esta PC sin preguntarte.")
+		add(v.in(v.warn), "", "", "El servicio ejecutará comandos en esta PC sin preguntarte.")
 		add(v.in(v.dim), "", "", "Pulsa A otra vez para volver a preguntar.")
 		if m.Admin {
 			add(v.in(v.bad).Bold(true), "", "", "Se abrió como administrador: los comandos también lo serán.")
@@ -204,7 +234,7 @@ func (v *view) lines(m *Model, w int) []styled {
 	}
 	if m.Command == "" {
 		if m.Phase == Waiting {
-			add(v.in(v.dim), "", "", "Claude no ha pedido nada todavía.")
+			add(v.in(v.dim), "", "", "El servicio no ha pedido nada todavía.")
 			add(v.in(v.dim), "", "", "Al cerrar esta ventana, nadie puede ejecutar comandos aquí.")
 		}
 		return out
@@ -223,8 +253,8 @@ func (v *view) lines(m *Model, w int) []styled {
 	if r := m.Result; r != nil {
 		took := fmt.Sprintf("%.1f s", r.Took.Seconds())
 		switch {
-		case r.Rejected:
-			add(v.in(v.warn), "", "", "■ Rechazado: no se ejecutó")
+		case r.Note != "":
+			add(v.in(v.warn), "", "", "■ "+r.Note)
 		case r.Code != 0:
 			add(v.in(v.bad), "", "", fmt.Sprintf("x Terminó con código %d en %s", r.Code, took))
 		default:
@@ -238,6 +268,11 @@ func (v *view) lines(m *Model, w int) []styled {
 // que no se ve entero no sirve de nada.
 func (v *view) content(x, y, w, h int, m *Model) {
 	lines := v.lines(m, w)
+	if m.Phase != Asking && !m.Confirm && len(lines) > h {
+		// Con una salida larga, el comando se queda fijo arriba.
+		v.put(x, y, w, lines[0].style, lines[0].text)
+		lines, y, h = lines[1:], y+1, h-1
+	}
 	last := max(0, len(lines)-h)
 	if !m.pinned || m.scroll > last {
 		m.scroll = last
@@ -249,7 +284,7 @@ func (v *view) content(x, y, w, h int, m *Model) {
 	if hidden := last - m.scroll; hidden > 0 {
 		note := fmt.Sprintf(" Faltan %d líneas: baja con las flechas ", hidden+1)
 		for i := 0; i < w; i++ {
-			v.SetContent(x+i, y+h-1, ' ', nil, v.in(v.plain))
+			v.set(x+i, y+h-1, ' ', v.in(v.plain))
 		}
 		v.put(x, y+h-1, w, tcell.StyleDefault.Foreground(v.stamp).Background(v.warn), note)
 	}

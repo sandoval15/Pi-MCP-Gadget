@@ -19,15 +19,17 @@ type Line struct {
 }
 
 type Result struct {
-	Rejected bool
-	Code     int
-	Took     time.Duration
+	Note string // si no terminó por sí solo, qué pasó
+	Code int
+	Took time.Duration
 }
 
 type Model struct {
 	Phase   Phase
+	Address string // dónde se busca a la Pi
+	Problem string // por qué no se pudo conectar
 	Command string
-	Cwd     string // solo si Claude pidió una carpeta concreta
+	Cwd     string // solo si se pidió una carpeta concreta
 	Output  []Line
 	Result  *Result       // cómo terminó el último comando
 	Left    time.Duration // plazo que queda para el comando actual

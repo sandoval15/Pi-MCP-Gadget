@@ -34,7 +34,7 @@ func (v *view) pixels(x, y int, p *pixels) {
 			case bottom != empty:
 				st = st.Background(bottom)
 			}
-			v.SetContent(x+col, y+row/2, r, nil, st)
+			v.set(x+col, y+row/2, r, st)
 		}
 	}
 }
